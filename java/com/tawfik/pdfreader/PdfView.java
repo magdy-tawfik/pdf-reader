@@ -91,11 +91,11 @@ public class PdfView extends View {
         pagePaint.setColor(0xFFFAF5E9);
         borderPaint.setStyle(Paint.Style.STROKE);
         borderPaint.setStrokeWidth(Math.max(1f, d));
-        borderPaint.setColor(0x33000000);
+        borderPaint.setColor(0x22000000);
         numPaint.setColor(0xFFCDBDA1);
         numPaint.setTextSize(15 * d);
         numPaint.setTextAlign(Paint.Align.CENTER);
-        shadowPaint.setColor(0x33000000);
+        shadowPaint.setColor(0x1F000000);
 
         int cacheSize = (int) Math.min(Integer.MAX_VALUE, Runtime.getRuntime().maxMemory() / 5);
         cache = new LruCache<Integer, Bitmap>(cacheSize) {

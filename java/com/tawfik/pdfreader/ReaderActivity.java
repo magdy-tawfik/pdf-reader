@@ -285,7 +285,7 @@ public class ReaderActivity extends Activity implements PdfView.Listener {
         loadingView = new TextView(this);
         loadingView.setText(getString(R.string.loading));
         loadingView.setTextSize(15);
-        loadingView.setTextColor(0xFFFFFFFF);
+        loadingView.setTextColor(0xFF6B5744);
         loadingView.setGravity(Gravity.CENTER);
         loadingView.setBackgroundColor(color(R.color.reader_bg));
         root.addView(loadingView, new FrameLayout.LayoutParams(
