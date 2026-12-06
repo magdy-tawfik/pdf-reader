@@ -88,11 +88,11 @@ public class PdfView extends View {
         touchSlop = ViewConfiguration.get(context).getScaledTouchSlop();
         d2 = Math.max(2f, 3 * d);
 
-        pagePaint.setColor(0xFFFFFFFF);
+        pagePaint.setColor(0xFFFAF5E9);
         borderPaint.setStyle(Paint.Style.STROKE);
         borderPaint.setStrokeWidth(Math.max(1f, d));
         borderPaint.setColor(0x33000000);
-        numPaint.setColor(0xFFB0B0B0);
+        numPaint.setColor(0xFFCDBDA1);
         numPaint.setTextSize(15 * d);
         numPaint.setTextAlign(Paint.Align.CENTER);
         shadowPaint.setColor(0x33000000);

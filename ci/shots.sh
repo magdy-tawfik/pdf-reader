@@ -91,3 +91,4 @@ adb shell input keyevent KEYCODE_HOME
 adb logcat -d -v brief | tail -300 > shots/logcat.txt
 adb shell dumpsys package $PKG | head -40 > shots/package.txt
 ls -l shots
+// rerun 1796569698
