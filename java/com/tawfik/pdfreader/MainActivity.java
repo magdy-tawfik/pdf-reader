@@ -128,6 +128,21 @@ public class MainActivity extends Activity {
         return last == null ? "PDF" : last;
     }
 
+    private long querySize(Uri uri) {
+        Cursor c = null;
+        try {
+            c = getContentResolver().query(uri, null, null, null, null);
+            if (c != null && c.moveToFirst()) {
+                int idx = c.getColumnIndex(OpenableColumns.SIZE);
+                if (idx >= 0 && !c.isNull(idx)) return c.getLong(idx);
+            }
+        } catch (Exception ignored) {
+        } finally {
+            if (c != null) try { c.close(); } catch (Exception ignored) { }
+        }
+        return 0L;
+    }
+
     private void openReader(Uri uri, String name) {
         try {
             getContentResolver().takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION);
@@ -138,6 +153,7 @@ public class MainActivity extends Activity {
         i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
         i.putExtra("uri", uri.toString());
         i.putExtra("name", name);
+        i.putExtra("size", querySize(uri));
         startActivity(i);
     }
 

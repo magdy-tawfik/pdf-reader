@@ -39,6 +39,7 @@ public class ReaderActivity extends Activity implements PdfView.Listener {
     private String uriStr;
     private String displayName = "PDF";
     private int pageCount = 0;
+    private long fileSize = 0L;
     private int currentPage = 0;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private Runnable saveRunnable;
@@ -50,6 +51,7 @@ public class ReaderActivity extends Activity implements PdfView.Listener {
         if (uriStr == null && getIntent().getData() != null) {
             uriStr = getIntent().getData().toString();
         }
+        fileSize = getIntent().getLongExtra("size", 0L);
         String extraName = getIntent().getStringExtra("name");
         if (extraName != null && extraName.length() > 0) displayName = extraName;
         if (uriStr == null) {
@@ -324,8 +326,7 @@ public class ReaderActivity extends Activity implements PdfView.Listener {
         pdfView.setDocument(d, w, h, currentPage);
         counterView.setText(getString(R.string.page_of, startPage, pageCount));
         loadingView.setVisibility(View.GONE);
-        long size = 0L;
-        Prefs.touchRecent(this, uriStr, displayName, startPage, pageCount, size);
+        Prefs.touchRecent(this, uriStr, displayName, startPage, pageCount, fileSize);
         saveRunnable = new Runnable() {
             @Override
             public void run() {
@@ -398,7 +399,7 @@ public class ReaderActivity extends Activity implements PdfView.Listener {
         if (uriStr == null || pageCount <= 0) return;
         int page = currentPage + 1;
         Prefs.savePage(this, uriStr, page);
-        Prefs.touchRecent(this, uriStr, displayName, page, pageCount, 0L);
+        Prefs.touchRecent(this, uriStr, displayName, page, pageCount, fileSize);
     }
 
     @Override
