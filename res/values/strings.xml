@@ -1,24 +1,36 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">قارئ PDF</string>
-    <string name="tagline">افتح أي ملف PDF من موبايلك واقرأه براحتك</string>
+    <string name="library_title">مكتبتي</string>
+    <string name="library_sub">كتبك وملفاتك في مكان واحد</string>
+    <string name="books_count">%1$d كتاب</string>
+    <string name="books_count_one">كتاب واحد</string>
+    <string name="add_book">أضف كتاب PDF</string>
     <string name="open_file">افتح ملف PDF</string>
-    <string name="recents">آخر الملفات</string>
-    <string name="empty_hint">لسه مفيش ملفات. اضغط «افتح ملف PDF» واختار الملف من الموبايل.</string>
-    <string name="tip">يفتح العربي والإنجليزي، وبيفتكر آخر صفحة وقفت عندها.</string>
+    <string name="empty_title">مكتبتك فاضية</string>
+    <string name="empty_hint">اضغط «أضف كتاب PDF» واختار ملف من الموبايل، وهتلاقيه هنا على الرف.</string>
+    <string name="tip">بيفتكر آخر صفحة وقفت عندها في كل كتاب، ويفتح العربي والإنجليزي.</string>
     <string name="not_opened">لسه ما اتفتحش</string>
     <string name="resume_at">وقفت عند صفحة %1$d</string>
-    <string name="page_of">صفحة %1$d من %2$d</string>
+    <string name="page_of">%1$d / %2$d</string>
+    <string name="page_short">صفحة %1$d</string>
+    <string name="meta_pages">%1$d صفحة</string>
+    <string name="meta_pdf">PDF</string>
     <string name="jump_title">روح لصفحة (من %1$d)</string>
     <string name="jump_hint">رقم الصفحة</string>
-    <string name="jump">صفحة</string>
-    <string name="fit">الحجم</string>
+    <string name="jump">انتقال لصفحة</string>
+    <string name="fit">الحجم الطبيعي</string>
+    <string name="menu">خيارات</string>
     <string name="go">روح</string>
     <string name="cancel">إلغاء</string>
     <string name="delete">مسح</string>
-    <string name="delete_confirm">أشيل «%1$s» من القائمة؟</string>
+    <string name="delete_confirm">أشيل «%1$s» من المكتبة؟</string>
     <string name="loading">بيفتح الملف…</string>
     <string name="open_failed">مش قدرت أفتح الملف. يمكن يكون محمي بكلمة سر أو الملف تالف.</string>
     <string name="ok">تمام</string>
     <string name="back">رجوع</string>
+    <string name="zoom_in">تكبير</string>
+    <string name="zoom_out">تصغير</string>
+    <string name="prev_page">الصفحة السابقة</string>
+    <string name="next_page">الصفحة التالية</string>
 </resources>

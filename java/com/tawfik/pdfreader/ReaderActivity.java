@@ -19,7 +19,9 @@ import android.view.ViewGroup;
 import android.view.WindowManager;
 import android.widget.EditText;
 import android.widget.FrameLayout;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.SeekBar;
 import android.widget.TextView;
 
 public class ReaderActivity extends Activity implements PdfView.Listener {
@@ -27,9 +29,12 @@ public class ReaderActivity extends Activity implements PdfView.Listener {
     private PdfView pdfView;
     private TextView counterView;
     private TextView titleView;
+    private TextView zoomLabel;
     private TextView loadingView;
     private LinearLayout topBar;
     private LinearLayout bottomBar;
+    private LinearLayout zoomPill;
+    private SeekBar seek;
     private PdfDocument doc;
     private String uriStr;
     private String displayName = "PDF";
@@ -71,6 +76,33 @@ public class ReaderActivity extends Activity implements PdfView.Listener {
         return id > 0 ? getResources().getDimensionPixelSize(id) : 0;
     }
 
+    private GradientDrawable rounded(int fill, float radius) {
+        GradientDrawable g = new GradientDrawable();
+        g.setColor(fill);
+        g.setCornerRadius(dp(radius));
+        return g;
+    }
+
+    private GradientDrawable roundedTop(int fill, float radius) {
+        GradientDrawable g = new GradientDrawable();
+        g.setColor(fill);
+        float r = dp(radius);
+        g.setCornerRadii(new float[]{r, r, r, r, 0, 0, 0, 0});
+        return g;
+    }
+
+    private View iconButton(int res, String desc, View.OnClickListener click) {
+        ImageView v = new ImageView(this);
+        v.setImageResource(res);
+        v.setColorFilter(color(R.color.onSurface));
+        v.setContentDescription(desc);
+        v.setPadding(dp(12), dp(12), dp(12), dp(12));
+        v.setOnClickListener(click);
+        GradientDrawable bg = rounded(0x14000000, 22);
+        v.setBackground(new RippleDrawable(ColorStateList.valueOf(0x33FFFFFF), bg, null));
+        return v;
+    }
+
     private void buildUi() {
         FrameLayout root = new FrameLayout(this);
         root.setBackgroundColor(color(R.color.reader_bg));
@@ -80,78 +112,162 @@ public class ReaderActivity extends Activity implements PdfView.Listener {
         root.addView(pdfView, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
-        // Top bar
+        // ---- Top bar ----
         topBar = new LinearLayout(this);
         topBar.setOrientation(LinearLayout.HORIZONTAL);
         topBar.setGravity(Gravity.CENTER_VERTICAL);
         topBar.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
-        topBar.setBackgroundColor(0xB3000000);
-        topBar.setPadding(dp(6), systemBarHeight("status_bar_height") + dp(4), dp(14), dp(6));
+        topBar.setBackground(rounded(color(R.color.reader_bar), 0));
+        topBar.setElevation(dp(8));
+        topBar.setPadding(dp(8), systemBarHeight("status_bar_height") + dp(8), dp(8), dp(8));
 
-        TextView back = new TextView(this);
-        back.setText("\u2192");
-        back.setTextSize(22);
-        back.setTextColor(0xFFFFFFFF);
-        back.setGravity(Gravity.CENTER);
-        back.setPadding(dp(12), dp(6), dp(12), dp(6));
-        back.setOnClickListener(new View.OnClickListener() {
+        topBar.addView(iconButton(R.drawable.ic_back, getString(R.string.back), new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 finish();
             }
-        });
-        topBar.addView(back);
+        }), new LinearLayout.LayoutParams(dp(44), dp(44)));
 
         titleView = new TextView(this);
         titleView.setText(displayName);
-        titleView.setTextSize(14);
+        titleView.setTextSize(13.5f);
         titleView.setTypeface(Typeface.DEFAULT_BOLD);
-        titleView.setTextColor(0xFFFFFFFF);
+        titleView.setTextColor(color(R.color.onSurface));
         titleView.setSingleLine(true);
         titleView.setEllipsize(TextUtils.TruncateAt.END);
-        titleView.setPadding(dp(6), 0, dp(6), 0);
+        titleView.setPadding(dp(10), 0, dp(10), 0);
         topBar.addView(titleView, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
-        counterView = new TextView(this);
-        counterView.setText("");
-        counterView.setTextSize(12);
-        counterView.setTextColor(0xCCFFFFFF);
-        topBar.addView(counterView);
+        topBar.addView(iconButton(R.drawable.ic_more, getString(R.string.menu), new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                showMenu();
+            }
+        }), new LinearLayout.LayoutParams(dp(44), dp(44)));
 
         FrameLayout.LayoutParams topLp = new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         topLp.gravity = Gravity.TOP;
         root.addView(topBar, topLp);
 
-        // Bottom bar
-        bottomBar = new LinearLayout(this);
-        bottomBar.setOrientation(LinearLayout.HORIZONTAL);
-        bottomBar.setGravity(Gravity.CENTER);
-        bottomBar.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
-        bottomBar.setBackgroundColor(0xB3000000);
-        bottomBar.setPadding(dp(12), dp(8), dp(12), systemBarHeight("navigation_bar_height") + dp(8));
+        // ---- Zoom pill (fixed, easy to reach) ----
+        zoomPill = new LinearLayout(this);
+        zoomPill.setOrientation(LinearLayout.VERTICAL);
+        zoomPill.setGravity(Gravity.CENTER);
+        zoomPill.setBackground(rounded(color(R.color.surface), 24));
+        zoomPill.setElevation(dp(10));
+        zoomPill.setPadding(dp(2), dp(6), dp(2), dp(6));
 
-        bottomBar.addView(pill(getString(R.string.jump), new View.OnClickListener() {
+        ImageView zoomIn = new ImageView(this);
+        zoomIn.setImageResource(R.drawable.ic_zoom_in);
+        zoomIn.setColorFilter(color(R.color.onSurface));
+        zoomIn.setContentDescription(getString(R.string.zoom_in));
+        zoomIn.setPadding(dp(10), dp(10), dp(10), dp(10));
+        zoomIn.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                showJumpDialog();
+                pdfView.zoomBy(1.25f);
             }
-        }));
-        View spacer = new View(this);
-        bottomBar.addView(spacer, new LinearLayout.LayoutParams(dp(10), 1));
-        bottomBar.addView(pill(getString(R.string.fit), new View.OnClickListener() {
+        });
+        zoomPill.addView(zoomIn, new LinearLayout.LayoutParams(dp(42), dp(42)));
+
+        zoomLabel = new TextView(this);
+        zoomLabel.setTextSize(11);
+        zoomLabel.setTypeface(Typeface.DEFAULT_BOLD);
+        zoomLabel.setTextColor(color(R.color.onSurface));
+        zoomLabel.setGravity(Gravity.CENTER);
+        zoomLabel.setText("100%");
+        zoomLabel.setPadding(dp(2), dp(4), dp(2), dp(4));
+        zoomLabel.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                pdfView.resetZoom();
+                pdfView.setZoom(1f);
             }
-        }));
+        });
+        zoomPill.addView(zoomLabel, new LinearLayout.LayoutParams(dp(42), ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        ImageView zoomOut = new ImageView(this);
+        zoomOut.setImageResource(R.drawable.ic_zoom_out);
+        zoomOut.setColorFilter(color(R.color.onSurface));
+        zoomOut.setContentDescription(getString(R.string.zoom_out));
+        zoomOut.setPadding(dp(10), dp(10), dp(10), dp(10));
+        zoomOut.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                pdfView.zoomBy(0.8f);
+            }
+        });
+        zoomPill.addView(zoomOut, new LinearLayout.LayoutParams(dp(42), dp(42)));
+
+        FrameLayout.LayoutParams zoomLp = new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        zoomLp.gravity = Gravity.CENTER_VERTICAL | Gravity.START;
+        zoomLp.setMargins(dp(8), 0, 0, 0);
+        root.addView(zoomPill, zoomLp);
+
+        // ---- Bottom bar: progress + page stepping ----
+        bottomBar = new LinearLayout(this);
+        bottomBar.setOrientation(LinearLayout.VERTICAL);
+        bottomBar.setBackground(roundedTop(color(R.color.reader_bar), 22));
+        bottomBar.setElevation(dp(12));
+        bottomBar.setPadding(dp(16), dp(6), dp(16), systemBarHeight("navigation_bar_height") + dp(8));
+
+        seek = new SeekBar(this);
+        seek.setMax(1);
+        seek.setProgressTintList(ColorStateList.valueOf(color(R.color.primary)));
+        seek.setThumbTintList(ColorStateList.valueOf(color(R.color.primary)));
+        seek.setProgressBackgroundTintList(ColorStateList.valueOf(0x33000000));
+        seek.setPadding(0, 0, 0, 0);
+        seek.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override
+            public void onProgressChanged(SeekBar bar, int progress, boolean fromUser) {
+                if (fromUser) pdfView.scrollToPage(progress);
+            }
+
+            @Override
+            public void onStartTrackingTouch(SeekBar bar) {
+            }
+
+            @Override
+            public void onStopTrackingTouch(SeekBar bar) {
+            }
+        });
+        bottomBar.addView(seek, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(34)));
+
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+        bottomBar.addView(row, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        row.addView(iconButton(R.drawable.ic_up, getString(R.string.prev_page), new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                pdfView.smoothScrollToPage(currentPage - 1);
+            }
+        }), new LinearLayout.LayoutParams(dp(44), dp(44)));
+
+        counterView = new TextView(this);
+        counterView.setText("");
+        counterView.setTextSize(13);
+        counterView.setTypeface(Typeface.DEFAULT_BOLD);
+        counterView.setTextColor(color(R.color.onSurface));
+        counterView.setGravity(Gravity.CENTER);
+        row.addView(counterView, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+        row.addView(iconButton(R.drawable.ic_down, getString(R.string.next_page), new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                pdfView.smoothScrollToPage(currentPage + 1);
+            }
+        }), new LinearLayout.LayoutParams(dp(44), dp(44)));
 
         FrameLayout.LayoutParams bottomLp = new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         bottomLp.gravity = Gravity.BOTTOM;
         root.addView(bottomBar, bottomLp);
 
-        // Loading overlay
+        // ---- Loading overlay ----
         loadingView = new TextView(this);
         loadingView.setText(getString(R.string.loading));
         loadingView.setTextSize(15);
@@ -162,21 +278,6 @@ public class ReaderActivity extends Activity implements PdfView.Listener {
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
         setContentView(root);
-    }
-
-    private View pill(String text, View.OnClickListener click) {
-        TextView t = new TextView(this);
-        t.setText(text);
-        t.setTextSize(14);
-        t.setTextColor(0xFFFFFFFF);
-        t.setGravity(Gravity.CENTER);
-        t.setPadding(dp(22), dp(10), dp(22), dp(10));
-        GradientDrawable bg = new GradientDrawable();
-        bg.setColor(0x33FFFFFF);
-        bg.setCornerRadius(dp(22));
-        t.setBackground(new RippleDrawable(ColorStateList.valueOf(0x40FFFFFF), bg, null));
-        t.setOnClickListener(click);
-        return t;
     }
 
     private void load() {
@@ -218,10 +319,13 @@ public class ReaderActivity extends Activity implements PdfView.Listener {
         if (startPage < 1) startPage = 1;
         if (startPage > pageCount) startPage = pageCount;
         currentPage = startPage - 1;
+        seek.setMax(Math.max(1, pageCount - 1));
+        seek.setProgress(currentPage);
         pdfView.setDocument(d, w, h, currentPage);
         counterView.setText(getString(R.string.page_of, startPage, pageCount));
         loadingView.setVisibility(View.GONE);
-        Prefs.touchRecent(this, uriStr, displayName, startPage);
+        long size = 0L;
+        Prefs.touchRecent(this, uriStr, displayName, startPage, pageCount, size);
         saveRunnable = new Runnable() {
             @Override
             public void run() {
@@ -244,6 +348,24 @@ public class ReaderActivity extends Activity implements PdfView.Listener {
                 .show();
     }
 
+    private void showMenu() {
+        final String[] items = new String[]{getString(R.string.jump), getString(R.string.fit)};
+        new AlertDialog.Builder(this)
+                .setTitle(displayName)
+                .setItems(items, new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface dialog, int which) {
+                        if (which == 0) {
+                            showJumpDialog();
+                        } else {
+                            pdfView.setZoom(1f);
+                        }
+                    }
+                })
+                .setNegativeButton(getString(R.string.cancel), null)
+                .show();
+    }
+
     private void showJumpDialog() {
         if (pageCount <= 0) return;
         final EditText input = new EditText(this);
@@ -263,7 +385,7 @@ public class ReaderActivity extends Activity implements PdfView.Listener {
                             int p = Integer.parseInt(input.getText().toString().trim());
                             if (p < 1) p = 1;
                             if (p > pageCount) p = pageCount;
-                            pdfView.scrollToPage(p - 1);
+                            pdfView.smoothScrollToPage(p - 1);
                         } catch (Exception ignored) {
                         }
                     }
@@ -276,7 +398,7 @@ public class ReaderActivity extends Activity implements PdfView.Listener {
         if (uriStr == null || pageCount <= 0) return;
         int page = currentPage + 1;
         Prefs.savePage(this, uriStr, page);
-        Prefs.touchRecent(this, uriStr, displayName, page);
+        Prefs.touchRecent(this, uriStr, displayName, page, pageCount, 0L);
     }
 
     @Override
@@ -285,6 +407,9 @@ public class ReaderActivity extends Activity implements PdfView.Listener {
         if (counterView != null) {
             counterView.setText(getString(R.string.page_of, index + 1, count));
         }
+        if (seek != null && seek.getProgress() != index) {
+            seek.setProgress(index);
+        }
         if (saveRunnable != null) {
             handler.removeCallbacks(saveRunnable);
             handler.postDelayed(saveRunnable, 900);
@@ -292,10 +417,19 @@ public class ReaderActivity extends Activity implements PdfView.Listener {
     }
 
     @Override
+    public void onZoomChanged(float zoom) {
+        if (zoomLabel != null) {
+            zoomLabel.setText(Math.round(zoom * 100f) + "%");
+        }
+    }
+
+    @Override
     public void onTap() {
         boolean show = topBar.getVisibility() != View.VISIBLE;
-        topBar.setVisibility(show ? View.VISIBLE : View.GONE);
-        bottomBar.setVisibility(show ? View.VISIBLE : View.GONE);
+        int vis = show ? View.VISIBLE : View.GONE;
+        topBar.setVisibility(vis);
+        bottomBar.setVisibility(vis);
+        zoomPill.setVisibility(vis);
     }
 
     @Override

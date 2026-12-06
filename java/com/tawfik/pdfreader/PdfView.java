@@ -30,6 +30,7 @@ public class PdfView extends View {
     public interface Listener {
         void onPageChanged(int index, int count);
         void onTap();
+        void onZoomChanged(float zoom);
     }
 
     private static final float MIN_ZOOM = 1f;
@@ -75,7 +76,9 @@ public class PdfView extends View {
     private final Paint borderPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint bmpPaint = new Paint(Paint.FILTER_BITMAP_FLAG | Paint.ANTI_ALIAS_FLAG);
     private final Paint numPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint shadowPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF tmpRect = new RectF();
+    private float d2 = 3f;
 
     public PdfView(Context context) {
         super(context);
@@ -83,6 +86,7 @@ public class PdfView extends View {
         gap = (int) (10 * d + 0.5f);
         pad = (int) (14 * d + 0.5f);
         touchSlop = ViewConfiguration.get(context).getScaledTouchSlop();
+        d2 = Math.max(2f, 3 * d);
 
         pagePaint.setColor(0xFFFFFFFF);
         borderPaint.setStyle(Paint.Style.STROKE);
@@ -91,6 +95,7 @@ public class PdfView extends View {
         numPaint.setColor(0xFFB0B0B0);
         numPaint.setTextSize(15 * d);
         numPaint.setTextAlign(Paint.Align.CENTER);
+        shadowPaint.setColor(0x33000000);
 
         int cacheSize = (int) Math.min(Integer.MAX_VALUE, Runtime.getRuntime().maxMemory() / 5);
         cache = new LruCache<Integer, Bitmap>(cacheSize) {
@@ -227,6 +232,35 @@ public class PdfView extends View {
         updateCurrent(true);
     }
 
+    public float getZoom() {
+        return zoom;
+    }
+
+    public void zoomBy(float factor) {
+        applyZoom(Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, zoom * factor)), getWidth() / 2f, getHeight() / 2f);
+        invalidate();
+    }
+
+    public void setZoom(float z) {
+        applyZoom(Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, z)), getWidth() / 2f, getHeight() / 2f);
+        invalidate();
+    }
+
+    /** Slides to a page instead of jumping, used by the page buttons. */
+    public void smoothScrollToPage(int index) {
+        if (pageW == null || tops == null || pageW.length == 0) return;
+        if (index < 0) index = 0;
+        if (index >= pageW.length) index = pageW.length - 1;
+        int maxY = (int) Math.max(0f, contentH - getHeight());
+        int target = (int) (tops[index] - pad);
+        if (target < 0) target = 0;
+        if (target > maxY) target = maxY;
+        scroller.forceFinished(true);
+        scroller.startScroll(0, (int) offsetY, 0, target - (int) offsetY, 320);
+        invalidate();
+        updateCurrent(true);
+    }
+
     public void resetZoom() {
         applyZoom(1f, getWidth() / 2f, getHeight() / 2f);
         invalidate();
@@ -254,6 +288,7 @@ public class PdfView extends View {
         offsetX = cx * k - fx;
         offsetY = pad + (cy - pad) * k - fy;
         clampOffsets();
+        if (listener != null) listener.onZoomChanged(zoom);
         // Rendered bitmaps at a very different width would look soft: redo them.
         if (oldDisplayW > 0f && Math.abs(displayW - oldDisplayW) / oldDisplayW > 0.35f) {
             renderGen++;
@@ -277,6 +312,7 @@ public class PdfView extends View {
             if (first < 0) first = i;
             last = i;
             float left = -offsetX;
+            canvas.drawRect(left + d2, top + d2, left + displayW + d2, bottom + d2, shadowPaint);
             tmpRect.set(left, top, left + displayW, bottom);
             Bitmap bmp = cache.get(i);
             if (bmp != null && !bmp.isRecycled()) {
@@ -289,9 +325,11 @@ public class PdfView extends View {
                 requestRender(i, (int) displayW);
             }
         }
-        // Keep one page above and below ready for smooth scrolling.
-        if (first > 0) requestRender(first - 1, (int) displayW);
-        if (last >= 0 && last + 1 < pageW.length) requestRender(last + 1, (int) displayW);
+        // Keep the neighbours ready so scrolling and page steps stay smooth.
+        for (int k = 1; k <= 2; k++) {
+            if (first - k >= 0) requestRender(first - k, (int) displayW);
+            if (last >= 0 && last + k < pageW.length) requestRender(last + k, (int) displayW);
+        }
     }
 
     private void requestRender(final int index, int targetWidth) {
@@ -300,7 +338,7 @@ public class PdfView extends View {
         if (cache.get(index) != null) return;
         if (pending.contains(index) || failed.contains(index)) return;
         pending.add(index);
-        final int w = Math.max(400, Math.min(1600, targetWidth));
+        final int w = Math.max(700, Math.min(1800, (int) (targetWidth * 1.15f)));
         final int gen = renderGen;
         worker.execute(new Runnable() {
             @Override

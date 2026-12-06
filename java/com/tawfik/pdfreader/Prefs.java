@@ -9,18 +9,20 @@ import org.json.JSONObject;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Small local store: recent files and the last page read in each one. */
+/** Local store: the library shelf (recent files) and the last page read in each one. */
 public class Prefs {
 
     private static final String FILE = "pdfreader";
     private static final String KEY_RECENTS = "recents";
     private static final String KEY_PREFIX_PAGE = "page_";
-    private static final int MAX_RECENTS = 15;
+    private static final int MAX_RECENTS = 30;
 
     public static class Entry {
         public String uri = "";
         public String name = "";
-        public int page = 0;   // 1-based page number, 0 = not opened yet
+        public int page = 0;        // 1-based page number, 0 = not opened yet
+        public int totalPages = 0;  // 0 = unknown
+        public long size = 0L;      // bytes, 0 = unknown
         public long ts = 0L;
     }
 
@@ -39,6 +41,8 @@ public class Prefs {
                 e.uri = o.optString("uri", "");
                 e.name = o.optString("name", "");
                 e.page = o.optInt("page", 0);
+                e.totalPages = o.optInt("totalPages", 0);
+                e.size = o.optLong("size", 0L);
                 e.ts = o.optLong("ts", 0L);
                 if (e.uri.length() > 0) out.add(e);
             }
@@ -47,7 +51,7 @@ public class Prefs {
         return out;
     }
 
-    public static void touchRecent(Context c, String uri, String name, int page) {
+    public static void touchRecent(Context c, String uri, String name, int page, int totalPages, long size) {
         if (uri == null || uri.length() == 0) return;
         List<Entry> list = getRecents(c);
         List<Entry> next = new ArrayList<Entry>();
@@ -66,6 +70,8 @@ public class Prefs {
         if (name != null && name.length() > 0) found.name = name;
         if (found.name == null || found.name.length() == 0) found.name = "PDF";
         if (page > 0) found.page = page;
+        if (totalPages > 0) found.totalPages = totalPages;
+        if (size > 0) found.size = size;
         found.ts = System.currentTimeMillis();
         next.add(0, found);
         while (next.size() > MAX_RECENTS) next.remove(next.size() - 1);
@@ -100,6 +106,8 @@ public class Prefs {
                 o.put("uri", e.uri);
                 o.put("name", e.name);
                 o.put("page", e.page);
+                o.put("totalPages", e.totalPages);
+                o.put("size", e.size);
                 o.put("ts", e.ts);
                 arr.put(o);
             } catch (Exception ignored) {

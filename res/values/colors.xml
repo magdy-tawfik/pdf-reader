@@ -1,15 +1,31 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="bg">#F6F5F1</color>
+    <color name="primary">#2F6A5E</color>
+    <color name="onPrimary">#FFFFFF</color>
+    <color name="primaryContainer">#B2F1DF</color>
+    <color name="onPrimaryContainer">#002019</color>
+    <color name="secondary">#4A635C</color>
+    <color name="secondaryContainer">#CDE8DF</color>
+    <color name="onSecondaryContainer">#06201A</color>
+
+    <color name="bg">#F7FBF7</color>
     <color name="surface">#FFFFFF</color>
-    <color name="stroke">#1F000000</color>
-    <color name="text">#1A1A1A</color>
-    <color name="text_dim">#8A8A8A</color>
-    <color name="primary">#1F6F5C</color>
-    <color name="primary_dark">#17564A</color>
+    <color name="surfaceContainer">#EDF3EE</color>
+    <color name="surfaceContainerHigh">#E3EBE6</color>
+    <color name="onSurface">#181C1B</color>
+    <color name="onSurfaceVariant">#414845</color>
+    <color name="outline">#717974</color>
+    <color name="outlineVariant">#C6D0C9</color>
+    <color name="text">#181C1B</color>
+    <color name="text_dim">#5C655F</color>
     <color name="accent">#B8892B</color>
-    <color name="reader_bg">#22252A</color>
+    <color name="stroke">#1A000000</color>
+
+    <color name="reader_bg">#141917</color>
+    <color name="reader_bar">#F2FFFFFF</color>
     <color name="page_placeholder">#FFFFFF</color>
     <color name="page_border">#33000000</color>
     <color name="bar">#B3000000</color>
+    <color name="shelf">#EADBC0</color>
+    <color name="shelfDark">#D8C4A0</color>
 </resources>
