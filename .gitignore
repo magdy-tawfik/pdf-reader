@@ -1,5 +1,8 @@
-build/
-out/
 *.apk
 *.jks
 *.keystore
+app.apk
+build/
+out/
+samples/
+shots/
