@@ -18,6 +18,7 @@ import android.provider.OpenableColumns;
 import android.text.TextUtils;
 import android.view.Gravity;
 import android.view.View;
+import android.view.Window;
 import android.view.ViewGroup;
 import android.view.animation.AccelerateDecelerateInterpolator;
 import android.widget.FrameLayout;
@@ -55,6 +56,7 @@ public class MainActivity extends Activity {
         titleFace = Typeface.createFromAsset(getAssets(), "Amiri-Bold.ttf");
         bodyFace = Typeface.createFromAsset(getAssets(), "Tajawal-Regular.ttf");
         bodyBold = Typeface.createFromAsset(getAssets(), "Tajawal-Bold.ttf");
+        applySystemBars();
         setContentView(buildUi());
         handleIntent(getIntent());
     }
@@ -76,6 +78,15 @@ public class MainActivity extends Activity {
     protected void onDestroy() {
         super.onDestroy();
         try { thumbExec.shutdownNow(); } catch (Exception ignored) { }
+    }
+
+    private void applySystemBars() {
+        Window w = getWindow();
+        w.setStatusBarColor(color(R.color.creamTop));
+        w.setNavigationBarColor(color(R.color.creamBottom));
+        int flags = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+        if (android.os.Build.VERSION.SDK_INT >= 26) flags |= View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+        w.getDecorView().setSystemUiVisibility(flags);
     }
 
     private int dp(float v) {
@@ -131,10 +142,17 @@ public class MainActivity extends Activity {
             if (c != null) try { c.close(); } catch (Exception ignored) { }
         }
         String last = uri.getLastPathSegment();
-        return last == null ? "PDF" : last;
+        if (last == null) return "PDF";
+        int dot = last.lastIndexOf('.');
+        if (dot > 0) last = last.substring(0, dot);
+        last = last.replace('_', ' ').trim();
+        return last.length() == 0 ? "PDF" : last;
     }
 
     private long querySize(Uri uri) {
+        if (uri != null && "file".equals(uri.getScheme()) && uri.getPath() != null) {
+            try { return new java.io.File(uri.getPath()).length(); } catch (Exception ignored) { }
+        }
         Cursor c = null;
         try {
             c = getContentResolver().query(uri, null, null, null, null);
@@ -390,7 +408,7 @@ public class MainActivity extends Activity {
         blp.setMargins(dp(8), 0, dp(8), 0);
         b.setLayoutParams(blp);
 
-        int coverH = (int) (coverW * 1.30f);
+        int coverH = (int) (coverW * 1.42f);
         FrameLayout holder = new FrameLayout(this);
         b.addView(holder, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, coverH));
 

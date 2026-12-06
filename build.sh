@@ -13,7 +13,7 @@ mkdir -p "$OUT/gen" "$OUT/classes" "$OUT/dex"
   --manifest "$SRC/AndroidManifest.xml" -A "$SRC/assets" \
   -R "$OUT/res.zip" --java "$OUT/gen" --auto-add-overlay \
   --min-sdk-version 21 --target-sdk-version 34 \
-  --version-code 3 --version-name 1.2
+  --version-code 4 --version-name 1.3
 
 javac -encoding UTF-8 -source 1.8 -target 1.8 -bootclasspath "$AJ" -classpath "$AJ" \
   -d "$OUT/classes" $(find "$SRC/java" "$OUT/gen" -name '*.java') 2>&1 | grep -v 'bootstrap class path' || true
@@ -36,7 +36,7 @@ fi
 PASS=$(cat /tmp/keys/keystore.txt)
 mkdir -p /downloads
 "$BT/apksigner" sign --ks /tmp/keys/pdfreader.jks --ks-pass "pass:$PASS" --key-pass "pass:$PASS" \
-  --min-sdk-version 21 --out /downloads/qari-pdf-1.2.apk "$OUT/app-aligned.apk"
-"$BT/apksigner" verify --print-certs /downloads/qari-pdf-1.2.apk | head -5
-"$BT/aapt2" dump badging /downloads/qari-pdf-1.2.apk | head -8
-ls -lh /downloads/qari-pdf-1.2.apk
+  --min-sdk-version 21 --out /downloads/qari-pdf-1.3.apk "$OUT/app-aligned.apk"
+"$BT/apksigner" verify --print-certs /downloads/qari-pdf-1.3.apk | head -5
+"$BT/aapt2" dump badging /downloads/qari-pdf-1.3.apk | head -8
+ls -lh /downloads/qari-pdf-1.3.apk
