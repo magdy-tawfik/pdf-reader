@@ -417,7 +417,7 @@ public class MainActivity extends Activity {
         iv.setElevation(dp(7));
         FrameLayout.LayoutParams ivLp = new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
-        ivLp.setMargins(dp(6), 0, 0, 0);
+        ivLp.setMarginStart(dp(6));
         holder.addView(iv, ivLp);
 
         final ImageView placeholder = new ImageView(this);
@@ -432,7 +432,7 @@ public class MainActivity extends Activity {
                 new int[]{lighten(spineColor(e.name)), spineColor(e.name)});
         sg.setCornerRadii(new float[]{0, 0, dp(4), dp(4), dp(4), dp(4), 0, 0});
         spine.setBackground(sg);
-        FrameLayout.LayoutParams spineLp = new FrameLayout.LayoutParams(dp(10), ViewGroup.LayoutParams.MATCH_PARENT, Gravity.END);
+        FrameLayout.LayoutParams spineLp = new FrameLayout.LayoutParams(dp(10), ViewGroup.LayoutParams.MATCH_PARENT, Gravity.START);
         holder.addView(spine, spineLp);
         for (int k = 0; k < 2; k++) {
             View band = new View(this);
@@ -460,8 +460,8 @@ public class MainActivity extends Activity {
             chip.setBackground(chipBg);
             FrameLayout.LayoutParams chipLp = new FrameLayout.LayoutParams(
                     ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT,
-                    Gravity.BOTTOM | Gravity.START);
-            chipLp.setMargins(dp(10), 0, 0, dp(8));
+                    Gravity.BOTTOM | Gravity.END);
+            chipLp.setMargins(0, 0, dp(12), dp(8));
             holder.addView(chip, chipLp);
         }
 
