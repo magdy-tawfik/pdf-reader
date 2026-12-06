@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bg">#121417</color>
+    <color name="surface">#1C1F23</color>
+    <color name="stroke">#33FFFFFF</color>
+    <color name="text">#F2F2F2</color>
+    <color name="text_dim">#9AA0A6</color>
+    <color name="primary">#2E8C76</color>
+    <color name="primary_dark">#12332B</color>
+    <color name="accent">#C9A227</color>
+    <color name="reader_bg">#101214</color>
+    <color name="page_placeholder">#FFFFFF</color>
+    <color name="page_border">#33FFFFFF</color>
+    <color name="bar">#B3000000</color>
+</resources>
