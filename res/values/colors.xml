@@ -1,31 +1,43 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="primary">#2F6A5E</color>
+    <!-- warm library palette -->
+    <color name="primary">#8B5E3C</color>
     <color name="onPrimary">#FFFFFF</color>
-    <color name="primaryContainer">#B2F1DF</color>
-    <color name="onPrimaryContainer">#002019</color>
-    <color name="secondary">#4A635C</color>
-    <color name="secondaryContainer">#CDE8DF</color>
-    <color name="onSecondaryContainer">#06201A</color>
+    <color name="primaryContainer">#F0DFB4</color>
+    <color name="onPrimaryContainer">#6B4A2F</color>
+    <color name="secondaryContainer">#F0DFB4</color>
+    <color name="onSecondaryContainer">#6B4A2F</color>
 
-    <color name="bg">#F7FBF7</color>
-    <color name="surface">#FFFFFF</color>
-    <color name="surfaceContainer">#EDF3EE</color>
-    <color name="surfaceContainerHigh">#E3EBE6</color>
-    <color name="onSurface">#181C1B</color>
-    <color name="onSurfaceVariant">#414845</color>
-    <color name="outline">#717974</color>
-    <color name="outlineVariant">#C6D0C9</color>
-    <color name="text">#181C1B</color>
-    <color name="text_dim">#5C655F</color>
-    <color name="accent">#B8892B</color>
-    <color name="stroke">#1A000000</color>
+    <color name="creamTop">#FFF9EE</color>
+    <color name="creamBottom">#F1E3CC</color>
+    <color name="bg">#FBF3E4</color>
+    <color name="surface">#FFFDF8</color>
+    <color name="surfaceContainer">#F6EBD8</color>
+    <color name="surfaceContainerHigh">#EFE0C6</color>
+    <color name="onSurface">#2B1F14</color>
+    <color name="onSurfaceVariant">#7A6551</color>
+    <color name="outline">#A08A6E</color>
+    <color name="outlineVariant">#DCCBAE</color>
+    <color name="text">#2B1F14</color>
+    <color name="text_dim">#7A6551</color>
 
-    <color name="reader_bg">#141917</color>
-    <color name="reader_bar">#F2FFFFFF</color>
-    <color name="page_placeholder">#FFFFFF</color>
+    <color name="gold">#C9A227</color>
+    <color name="goldLight">#E0BE6A</color>
+    <color name="goldDeep">#A6801A</color>
+    <color name="accent">#C9A227</color>
+
+    <color name="wood">#8B5E3C</color>
+    <color name="woodDark">#644026</color>
+    <color name="woodEdge">#D9BE8E</color>
+    <color name="shelf">#8B5E3C</color>
+    <color name="shelfDark">#644026</color>
+    <color name="pageEdge">#F8F1E4</color>
+    <color name="stroke">#1A2B1F14</color>
+
+    <color name="reader_bg">#191410</color>
+    <color name="reader_bar">#FBF3E9</color>
+    <color name="reader_chip">#F0E6D4</color>
+    <color name="page_placeholder">#FFFDF7</color>
     <color name="page_border">#33000000</color>
     <color name="bar">#B3000000</color>
-    <color name="shelf">#EADBC0</color>
-    <color name="shelfDark">#D8C4A0</color>
 </resources>

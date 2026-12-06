@@ -85,6 +85,14 @@ public class ReaderActivity extends Activity implements PdfView.Listener {
         return g;
     }
 
+    private GradientDrawable roundedBottom(int fill, float radius) {
+        GradientDrawable g = new GradientDrawable();
+        g.setColor(fill);
+        float r = dp(radius);
+        g.setCornerRadii(new float[]{0, 0, 0, 0, r, r, r, r});
+        return g;
+    }
+
     private GradientDrawable roundedTop(int fill, float radius) {
         GradientDrawable g = new GradientDrawable();
         g.setColor(fill);
@@ -98,10 +106,10 @@ public class ReaderActivity extends Activity implements PdfView.Listener {
         v.setImageResource(res);
         v.setColorFilter(color(R.color.onSurface));
         v.setContentDescription(desc);
-        v.setPadding(dp(12), dp(12), dp(12), dp(12));
+        v.setPadding(dp(10), dp(10), dp(10), dp(10));
         v.setOnClickListener(click);
-        GradientDrawable bg = rounded(0x14000000, 22);
-        v.setBackground(new RippleDrawable(ColorStateList.valueOf(0x33FFFFFF), bg, null));
+        GradientDrawable bg = rounded(color(R.color.reader_chip), 21);
+        v.setBackground(new RippleDrawable(ColorStateList.valueOf(0x22000000), bg, null));
         return v;
     }
 
@@ -119,7 +127,7 @@ public class ReaderActivity extends Activity implements PdfView.Listener {
         topBar.setOrientation(LinearLayout.HORIZONTAL);
         topBar.setGravity(Gravity.CENTER_VERTICAL);
         topBar.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
-        topBar.setBackground(rounded(color(R.color.reader_bar), 0));
+        topBar.setBackground(roundedBottom(color(R.color.reader_bar), 22));
         topBar.setElevation(dp(8));
         topBar.setPadding(dp(8), systemBarHeight("status_bar_height") + dp(8), dp(8), dp(8));
 
@@ -132,8 +140,8 @@ public class ReaderActivity extends Activity implements PdfView.Listener {
 
         titleView = new TextView(this);
         titleView.setText(displayName);
-        titleView.setTextSize(13.5f);
-        titleView.setTypeface(Typeface.DEFAULT_BOLD);
+        titleView.setTextSize(15);
+        titleView.setTypeface(Typeface.createFromAsset(getAssets(), "Amiri-Bold.ttf"));
         titleView.setTextColor(color(R.color.onSurface));
         titleView.setSingleLine(true);
         titleView.setEllipsize(TextUtils.TruncateAt.END);
@@ -156,7 +164,7 @@ public class ReaderActivity extends Activity implements PdfView.Listener {
         zoomPill = new LinearLayout(this);
         zoomPill.setOrientation(LinearLayout.VERTICAL);
         zoomPill.setGravity(Gravity.CENTER);
-        zoomPill.setBackground(rounded(color(R.color.surface), 24));
+        zoomPill.setBackground(rounded(color(R.color.reader_bar), 26));
         zoomPill.setElevation(dp(10));
         zoomPill.setPadding(dp(2), dp(6), dp(2), dp(6));
 
@@ -176,7 +184,8 @@ public class ReaderActivity extends Activity implements PdfView.Listener {
         zoomLabel = new TextView(this);
         zoomLabel.setTextSize(11);
         zoomLabel.setTypeface(Typeface.DEFAULT_BOLD);
-        zoomLabel.setTextColor(color(R.color.onSurface));
+        zoomLabel.setTextColor(color(R.color.gold));
+        zoomLabel.setTypeface(Typeface.createFromAsset(getAssets(), "Tajawal-Bold.ttf"));
         zoomLabel.setGravity(Gravity.CENTER);
         zoomLabel.setText("100%");
         zoomLabel.setPadding(dp(2), dp(4), dp(2), dp(4));
@@ -216,9 +225,9 @@ public class ReaderActivity extends Activity implements PdfView.Listener {
 
         seek = new SeekBar(this);
         seek.setMax(1);
-        seek.setProgressTintList(ColorStateList.valueOf(color(R.color.primary)));
-        seek.setThumbTintList(ColorStateList.valueOf(color(R.color.primary)));
-        seek.setProgressBackgroundTintList(ColorStateList.valueOf(0x33000000));
+        seek.setProgressTintList(ColorStateList.valueOf(color(R.color.gold)));
+        seek.setThumbTintList(ColorStateList.valueOf(color(R.color.gold)));
+        seek.setProgressBackgroundTintList(ColorStateList.valueOf(0xFFD6C6AA));
         seek.setPadding(0, 0, 0, 0);
         seek.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             @Override
@@ -252,7 +261,7 @@ public class ReaderActivity extends Activity implements PdfView.Listener {
         counterView = new TextView(this);
         counterView.setText("");
         counterView.setTextSize(13);
-        counterView.setTypeface(Typeface.DEFAULT_BOLD);
+        counterView.setTypeface(Typeface.createFromAsset(getAssets(), "Tajawal-Bold.ttf"));
         counterView.setTextColor(color(R.color.onSurface));
         counterView.setGravity(Gravity.CENTER);
         row.addView(counterView, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
